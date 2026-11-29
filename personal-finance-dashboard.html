@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Finance Dashboard</title>
+<style>
+:root{--navy:#14243a;--green:#16845b;--red:#d65353;--bg:#f3f6fa;--line:#e7edf3;--muted:#718096}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#182536;font-family:Arial,sans-serif}
+header{background:var(--navy);color:white;padding:22px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:20px;font-weight:bold}.brand span{color:#72d6ad}.small{font-size:12px;color:#c2d0de;margin-top:5px}
+main{max-width:1100px;margin:26px auto;padding:0 18px}.welcome{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}h1{font-size:25px;margin:0 0 6px}p{color:var(--muted);font-size:13px;margin:0}
+.notice{background:#fff8e7;border:1px solid #f3e3b5;color:#755b1a;padding:12px;border-radius:10px;font-size:12px;line-height:1.5;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:16px}.card{background:white;border:1px solid var(--line);border-radius:13px;padding:17px;box-shadow:0 6px 20px #172b420a}
+.label{font-size:12px;color:var(--muted);margin-bottom:10px}.value{font-size:23px;font-weight:bold}.income{color:var(--green)}.expense{color:var(--red)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:15px}.title{font-weight:bold;font-size:15px;margin:0 0 14px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+button{border:0;border-radius:8px;padding:10px 13px;font-weight:bold;cursor:pointer}.primary{background:var(--green);color:white}.light{background:#edf3f7;color:var(--navy)}.remove{background:#fff0f0;color:var(--red);padding:6px 9px;font-size:11px}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.goal{margin-top:15px}.goalhead{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px}.track{height:8px;background:#edf1f5;border-radius:20px;overflow:hidden}.track span{display:block;height:100%;background:var(--green)}
+table{width:100%;border-collapse:collapse;min-width:530px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);font-size:12px}th{color:var(--muted)}.tablewrap{overflow-x:auto}.empty{text-align:center;color:var(--muted);padding:22px}
+.chart{height:140px;display:flex;align-items:flex-end;gap:12px;padding:12px 4px 0;border-bottom:1px solid var(--line)}.month{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;gap:4px}.bar{width:30%;border-radius:4px 4px 0 0;min-height:2px}.bar.i{background:#4ab58a}.bar.e{background:#e47b7b}.months{display:flex;justify-content:space-around;font-size:10px;color:var(--muted);margin-top:8px}.legend{font-size:11px;color:var(--muted);margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+@media(max-width:800px){.grid{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}}
+@media(max-width:520px){header{padding:18px}.welcome{align-items:flex-start;flex-direction:column}h1{font-size:22px}.card{padding:14px}.formgrid{grid-template-columns:1fr}.grid{gap:9px}.value{font-size:20px}}
+</style></head>
+<body>
+<header><div><div class="brand">MY <span>FINANCE</span></div><div class="small">A simple view of your money</div></div><div class="small">PERSONAL DASHBOARD<br>Stored in this browser</div></header>
+<main>
+<div class="welcome"><div><h1>Your financial overview</h1><p>Track what comes in, what goes out and what you save.</p></div><button class="light" id="export">Export backup</button></div>
+<div class="notice"><b>Privacy note:</b> This dashboard stores records in this browser on this device only. It does not connect to a bank, move money or sync across devices. Avoid entering bank passwords, card details or other sensitive credentials. Start by adding your own records.</div>
+<section class="grid">
+<div class="card"><div class="label">Total income</div><div class="value income" id="income">₦0.00</div></div>
+<div class="card"><div class="label">Total expenses</div><div class="value expense" id="expenses">₦0.00</div></div>
+<div class="card"><div class="label">Available balance</div><div class="value" id="balance">₦0.00</div></div>
+<div class="card"><div class="label">Savings allocated</div><div class="value" id="saved">₦0.00</div></div>
+</section>
+<section class="cols">
+<div class="card"><h2 class="title">Add a transaction</h2><form id="txform"><div class="formgrid">
+<div><label>Type</label><select id="kind"><option value="income">Income</option><option value="expense">Expense</option></select></div>
+<div><label>Amount (₦)</label><input id="amount" type="number" min=".01" step=".01" required placeholder="e.g. 25000"></div>
+<div><label>Category</label><select id="category"><option>Salary</option><option>Business</option><option>Allowance</option><option>Food</option><option>Transport</option><option>Bills</option><option>Shopping</option><option>Education</option><option>Health</option><option>Other</option></select></div>
+<div><label>Date</label><input id="date" type="date" required></div>
+<div style="grid-column:1/-1"><label>Description (optional)</label><input id="desc" maxlength="70" placeholder="What was it for?"></div></div><div class="actions"><button class="primary">Add transaction</button><button type="reset" class="light">Clear</button></div></form></div>
+<div class="card"><h2 class="title">Savings goals</h2><form id="goalform"><div class="formgrid">
+<div><label>Goal name</label><input id="gname" maxlength="35" required placeholder="e.g. New laptop"></div>
+<div><label>Target amount (₦)</label><input id="target" type="number" min="1" required placeholder="150000"></div>
+<div><label>Already saved (₦)</label><input id="current" type="number" min="0" value="0" required></div>
+</div><div class="actions"><button class="primary">Add goal</button></div></form><div id="goals"></div></div>
+</section>
+<section class="cols">
+<div class="card"><h2 class="title">Income vs expenses · last 6 months</h2><div class="chart" id="chart"></div><div class="months" id="months"></div><div class="legend">🟩 Income　 🟥 Expenses</div></div>
+<div class="card"><h2 class="title">Quick summary</h2><p style="margin:12px 0">Transactions recorded: <b id="count">0</b></p><p style="margin:12px 0">Largest expense: <b id="largest">₦0.00</b></p><p style="margin:12px 0">Net cash flow: <b id="net">₦0.00</b></p></div>
+</section>
+<div class="card"><h2 class="title">Transaction history</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Type</th><th>Amount</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<footer>Your records stay in this browser. Export a backup regularly; clearing browser data may erase them.</footer>
+</main>
+<script>
+const KEY='personalFinanceDashboard_v1';let data={tx:[],goals:[]};try{let d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.tx)&&Array.isArray(d.goals))data=d}catch(e){}
+const $=id=>document.getElementById(id),fmt=n=>'₦'+Number(n||0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2}),today=()=>new Date().toISOString().slice(0,10);$('date').value=today();
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function render(){
+let inc=data.tx.filter(x=>x.kind==='income').reduce((a,x)=>a+x.amount,0),out=data.tx.filter(x=>x.kind==='expense').reduce((a,x)=>a+x.amount,0),sv=data.goals.reduce((a,x)=>a+x.current,0);
+$('income').textContent=fmt(inc);$('expenses').textContent=fmt(out);$('balance').textContent=fmt(inc-out);$('saved').textContent=fmt(sv);$('count').textContent=data.tx.length;$('largest').textContent=fmt(Math.max(0,...data.tx.filter(x=>x.kind==='expense').map(x=>x.amount)));$('net').textContent=fmt(inc-out);
+let rows=$('rows');rows.innerHTML=data.tx.length?'':'<tr><td colspan="6" class="empty">No transactions yet. Add your first record above.</td></tr>';
+[...data.tx].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).forEach(x=>{let tr=document.createElement('tr');tr.innerHTML=`<td>${esc(x.date)}</td><td>${esc(x.desc||x.category)}</td><td>${esc(x.category)}</td><td>${x.kind}</td><td class="${x.kind}">${x.kind==='income'?'+':'−'}${fmt(x.amount)}</td><td><button class="remove" data-del="${x.id}">Delete</button></td>`;rows.appendChild(tr)});
+$('goals').innerHTML=data.goals.length?data.goals.map((g,i)=>{let p=Math.min(100,g.target?g.current/g.target*100:0);return `<div class="goal"><div class="goalhead"><b>${esc(g.name)}</b><span>${fmt(g.current)} / ${fmt(g.target)}</span></div><div class="track"><span style="width:${p}%"></span></div><div class="goalhead"><span>${p.toFixed(0)}% complete</span><button class="remove" data-gdel="${i}">Remove</button></div></div>`}).join(''):'<p style="margin-top:15px">No savings goals yet.</p>';
+let ms=[],now=new Date();for(let i=5;i>=0;i--){let d=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('en',{month:'short'}),income:0,expense:0})}data.tx.forEach(x=>{let m=ms.find(m=>m.key===x.date.slice(0,7));if(m)m[x.kind]+=x.amount});let max=Math.max(1,...ms.flatMap(m=>[m.income,m.expense]));$('chart').innerHTML=ms.map(m=>`<div class="month"><div class="bar i" title="Income ${fmt(m.income)}" style="height:${Math.max(2,m.income/max*100)}%"></div><div class="bar e" title="Expenses ${fmt(m.expense)}" style="height:${Math.max(2,m.expense/max*100)}%"></div></div>`).join('');$('months').innerHTML=ms.map(m=>'<span>'+m.label+'</span>').join('');
+}
+$('txform').addEventListener('submit',e=>{e.preventDefault();let amount=Number($('amount').value);if(!Number.isFinite(amount)||amount<=0)return alert('Enter an amount greater than zero.');data.tx.push({id:Date.now(),kind:$('kind').value,amount,category:$('category').value,date:$('date').value,desc:$('desc').value.trim()});e.target.reset();$('date').value=today();save()});
+$('goalform').addEventListener('submit',e=>{e.preventDefault();let target=Number($('target').value),current=Number($('current').value);if(target<=0||current<0)return alert('Enter valid amounts.');data.goals.push({name:$('gname').value.trim(),target,current});e.target.reset();$('current').value=0;save()});
+document.addEventListener('click',e=>{if(e.target.dataset.del){data.tx=data.tx.filter(x=>String(x.id)!==e.target.dataset.del);save()}if(e.target.dataset.gdel!==undefined){data.goals.splice(Number(e.target.dataset.gdel),1);save()}});
+$('export').addEventListener('click',()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=u;a.download='personal-finance-backup.json';a.click();URL.revokeObjectURL(u)});
+render();
+</script></body></html>
